@@ -159,6 +159,70 @@ test('loadNewPage test', function(assert) {
   route.loadNewPage();
 });
 
+test('loadNewPage - handles array data correctly', function(assert) {
+  let route = this.subject({
+        controller: Ember.Object.create(),
+        currentQuery: {},
+        fromId: "testId",
+        loadedValue: {
+          pushObjects: function (objs) {
+            assert.deepEqual(objs, [1, 2, 3]);
+          }
+        },
+        load: function () {
+          return Ember.RSVP.resolve([1, 2, 3]);
+        }
+      });
+
+  assert.expect(1);
+
+  route.loadNewPage();
+});
+
+test('loadNewPage - handles object with content array correctly', function(assert) {
+  let testData = {content: [4, 5, 6]};
+  let route = this.subject({
+        controller: Ember.Object.create(),
+        currentQuery: {},
+        fromId: "testId",
+        loadedValue: {
+          pushObjects: function (objs) {
+            assert.deepEqual(objs, [4, 5, 6]);
+          }
+        },
+        load: function () {
+          return Ember.RSVP.resolve(testData);
+        }
+      });
+
+  assert.expect(1);
+
+  route.loadNewPage();
+});
+
+test('loadNewPage - throws error for unexpected data type', function(assert) {
+  let route = this.subject({
+        controller: Ember.Object.create(),
+        currentQuery: {},
+        fromId: "testId",
+        loadedValue: {
+          pushObjects: function () {
+            // Should not be called
+            assert.ok(false, "pushObjects should not be called");
+          }
+        },
+        load: function () {
+          return Ember.RSVP.resolve("invalid data");
+        }
+      });
+
+  assert.expect(1);
+
+  assert.throws(function() {
+    route.loadNewPage();
+  }, /loadNewPage: unexpected data type 'string', expected 'array' or object with 'content' array/);
+});
+
 test('actions.willTransition test', function(assert) {
   let testPageNum = 5,
       controller = Ember.Object.create({

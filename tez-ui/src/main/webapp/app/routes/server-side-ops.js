@@ -74,7 +74,18 @@ export default AbstractRoute.extend({
     return this.load(null, query).then(function (data) {
       if(that.get("controller.loadingMore")) {
         that.set("controller.loadingMore", false);
-        that.get("loadedValue").pushObjects(data.content);
+
+        var itemsToAppend;
+        if (Ember.typeOf(data) === 'array') {
+          itemsToAppend = data;
+        } else if (data && Ember.typeOf(data.content) === 'array') {
+          itemsToAppend = data.content;
+        } else {
+          throw new Error("loadNewPage: unexpected data type '" + Ember.typeOf(data) + "', expected 'array' or object with 'content' array");
+        }
+
+        that.get("loadedValue").pushObjects(itemsToAppend);
+
         return data;
       }
     });
